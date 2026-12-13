@@ -66,7 +66,7 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
 
         } catch (error) {
             setLoading(false)
-            toast.error('Server Error: ', error);
+            toast.error('Server Error');
             console.log(error)
         }
 
