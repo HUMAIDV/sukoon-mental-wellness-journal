@@ -8,23 +8,13 @@ export default function Calendar({ journalData, activeDate, setActiveDate }) {
   const currentYear = currentDate.getFullYear();
   const currentMonthIndex = currentDate.getMonth();
 
-  const monthNamesShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const currentMonthShort = monthNamesShort[currentMonthIndex];
-
   const monthHeaderName = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
 
-  // const moodMap = {}
-  //  journalData.forEach(entry => {
-    
-  //     if (entry.date && entry.mood) {
-  //       moodMap[entry.date] = entry.mood;
-  //     }
-  //   });
   const moodMap = useMemo(() => {
     const map = {};
     journalData.forEach(entry => {
       if (entry.date && entry.mood) {
-        map[entry.date] = entry.mood;
+        map[new Date(entry.date).setHours(0,0,0,0)] = entry.mood;
       }
     });
     return map;
@@ -65,7 +55,7 @@ export default function Calendar({ journalData, activeDate, setActiveDate }) {
             onClick={handlePrevMonth}
             className="icon p-1 rounded-full transition-colors text-gray-600 font-bold text-3xl cursor-pointer"
           >
-            <FontAwesomeIcon icon={faCircleArrowLeft} className='hover:bg-gray-100 rounded-full max-w-7.5 p-0 border-2' />
+            <FontAwesomeIcon icon={faCircleArrowLeft} className='hover:bg-gray-300 rounded-full p-0' />
 
           </button>
           <button
@@ -73,7 +63,7 @@ export default function Calendar({ journalData, activeDate, setActiveDate }) {
             onClick={handleNextMonth}
             className="icon p-1 rounded-full transition-colors text-gray-600 font-bold text-3xl cursor-pointer"
           >
-            <FontAwesomeIcon icon={faCircleArrowRight} className='hover:bg-gray-100 rounded-full max-w-7.5 p-0 border-2' />
+            <FontAwesomeIcon icon={faCircleArrowRight} className='hover:bg-gray-100 rounded-full p-0' />
           </button>
         </div>
       </div>
@@ -91,20 +81,18 @@ export default function Calendar({ journalData, activeDate, setActiveDate }) {
 
         {Array.from({ length: daysInMonth }).map((_,idx) => {
           const dayNumber = idx + 1;
-
-          const targetDateStr = `${dayNumber.toString().padStart(2, '0')} ${currentMonthShort} ${currentYear}`;
-          const loggedMood = moodMap[targetDateStr];
-
+          
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-
+          
           const targetDate = new Date(currentYear, currentMonthIndex, dayNumber);
           targetDate.setHours(0, 0, 0, 0);
 
+          const loggedMood = moodMap[targetDate.setHours(0,0,0,0)];
+          
           const isFutureDate = targetDate > today;
-
-          const active = activeDate === targetDateStr;
-
+          
+          const active = new Date(activeDate).setHours(0,0,0,0) === targetDate.getTime();
 
           return (
             !isFutureDate ? (
@@ -118,7 +106,7 @@ export default function Calendar({ journalData, activeDate, setActiveDate }) {
                       : "cursor-pointer hover:bg-gray-400"
                     }`}
                   onClick={() => {
-                    setActiveDate(targetDateStr);
+                    setActiveDate(targetDate.toISOString());
                   }}
                 >
                   <span className={loggedMood ? "text-white" : ""}>

@@ -15,7 +15,6 @@ const QuoteCard = () => {
       
     } catch (error) {
      console.log("Error",error);
-      
     }
   }
 

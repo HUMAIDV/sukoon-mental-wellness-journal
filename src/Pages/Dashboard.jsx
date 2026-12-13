@@ -9,17 +9,11 @@ import Pattern from '../Components/Pattern'
 
 const Dashboard = () => {
 
-  const [activeMood,setActiveMood] = useState('Okay')
-  
-  const currentDate = new Date().toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-  });
+  const [activeMood, setActiveMood] = useState('Okay')
 
-  const [activeDate,setActiveDate]=useState(currentDate)
+  const [activeDate, setActiveDate] = useState(new Date().toISOString())
 
-  const [journalData, setJournalData] = useState(()=>{
+  const [journalData, setJournalData] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('journalEntries')
       return saved ? JSON.parse(saved) : []
@@ -27,29 +21,30 @@ const Dashboard = () => {
     return [];
   })
 
-  const filteredJournalData = useMemo(()=>{
-      return journalData.filter(entry=> entry?.date === activeDate)
-    },[journalData,activeDate])
+  const filteredJournalData = useMemo(() => {
+    return journalData.filter(entry => new Date(entry?.date).setHours(0,0,0,0) === new Date(activeDate).setHours(0,0,0,0))
+  }, [journalData, activeDate])
+
+  console.log("FD",filteredJournalData)
 
   return (
     <div id='dashboardContainer' className='px-5 pb-30 sm:px-10 md:pb-5 md:px-20 lg:px-10 xl:px-25 overflow-x-hidden'>
       <div className='grid grid-cols-1 lg:grid-cols-2 justify-center items-center'>
-        <Hero activeDate={activeDate}/>
+        <Hero activeDate={activeDate} />
       </div>
-        <div id="container" className='grid lg:grid-cols-3 gap-5 items-start'>
+      <div id="container" className='grid lg:grid-cols-3 gap-5 items-start'>
         <div id="left" className='grid lg:col-span-2 gap-5'>
-        <Pattern journalData={journalData}/>
-
-        <Journal activeDate={activeDate} activeMood={activeMood} setActiveMood={setActiveMood} journalData={journalData} setJournalData={setJournalData} filteredJournalData={filteredJournalData}/>
-        <Mood activeMood={activeMood} setActiveMood={setActiveMood} />        <MoodChart journalData={journalData}/>
+          <Pattern journalData={journalData} />
+          <Journal activeDate={activeDate} activeMood={activeMood} setActiveMood={setActiveMood} journalData={journalData} setJournalData={setJournalData} filteredJournalData={filteredJournalData} />
+          <Mood activeMood={activeMood} setActiveMood={setActiveMood} />        
+          <MoodChart journalData={journalData} />
         </div>
         <div id="right" className='grid gap-5 md:grid-cols-2 lg:grid-cols-1'>
-
-        <QuoteCard />
-        <Calendar journalData={journalData} activeDate={activeDate} setActiveDate={setActiveDate}/>
+          <QuoteCard />
+          <Calendar journalData={journalData} activeDate={activeDate} setActiveDate={setActiveDate} />
         </div>
 
-        </div>
+      </div>
     </div>
   )
 }

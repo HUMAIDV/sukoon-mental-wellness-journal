@@ -12,7 +12,6 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
     const [journal, setJournal] = useState('')
     const [activeTags, setActiveTags] = useState(['Grateful']);
 
-
     const baseStyle = "tag cursor-pointer transition-bg border-1 py-1 px-2 rounded-full";
     const activeStyle = "bg-gray-100 border-gray-300 text-gray-900 border-2 px-3";
 
@@ -25,15 +24,19 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
                 setJournal('')
                 return;
             }
+            if (activeTags.length < 1) {
+                setActiveTags(['Grateful'])
+                return;
+            }
 
             setLoading(true)
-            
+
             let updatedJournalData;
 
             if (filteredJournalData.length > 0) {
 
                 updatedJournalData = journalData.map(entry => {
-                    if (entry?.date === activeDate) {
+                    if (entry?.date.getTime() === activeDate.getTime()) {
                         return {
                             ...entry,
                             journal: journal,
@@ -43,29 +46,28 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
                     }
                     return entry;
                 })
-                console.log("upd", updatedJournalData);
 
             } else {
                 const newEntry = { "id": Date.now(), "journal": journal, "tag": activeTags, "mood": activeMood, "date": activeDate }
-                console.log("new", newEntry);
 
                 updatedJournalData = [...journalData, newEntry]
             }
             setJournalData(updatedJournalData)
-            console.log("updated", updatedJournalData);
 
             localStorage.setItem('journalEntries', JSON.stringify(updatedJournalData))
 
             setLoading(false)
             setIsSaved(true)
-            toast.success('Journal saved successfully!');
+            if (filteredJournalData.length > 0) {
+                toast.success('Journal updated successfully!');
+            } else {
+                toast.success('Journal saved successfully!');
+            }
 
         } catch (error) {
-            console.log(error);
             setLoading(false)
             toast.error('Server Error: ', error);
         }
-
 
     }
 
@@ -96,20 +98,16 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
             <p id="heading" className='text-3xl font-1'>What's on your mind?</p>
             <form action="" onSubmit={handleSubmit}>
 
-                <textarea name="journal" id="journal" placeholder='let your thoughts arrive without judgement...' className='border-2 border-gray-400 bg-gray-100 rounded-2xl p-3 min-h-50 min-w-full mb-5 text-black italic font-2 text-2xl sm:text-3xl' value={journal} onChange={(e) => {
-
-                    setJournal(e.target.value)
-
-                }} required maxLength={2000}></textarea>
+                <textarea name="journal" id="journal" placeholder='let your thoughts arrive without judgement...' className='border-2 border-gray-400 bg-gray-100 rounded-2xl p-3 min-h-50 min-w-full mb-5 text-black italic font-2 text-2xl sm:text-3xl' value={journal} onChange={(e) => { setJournal(e.target.value) }} required maxLength={2000}></textarea>
 
                 <div id="tagContainer" className='flex flex-col gap-3 text-2 border-b-1 sm:border-b-2 border-gray-300 pb-3 text-md'>
                     <p >Add a feeling or theme</p>
                     <div id="tags" className='flex justify-start gap-2 sm:gap-5 items-center text-xs sm:text-sm text-3'>
                         {tags.map((tag, index) => (
-                            <p key={index} className={`${baseStyle} ${activeTags.includes(tag) ? activeStyle : ''}`} onClick={() => setActiveTags(prevTag =>
-                                prevTag.includes(tag)
-                                    ? prevTag.filter(item => item !== tag)
-                                    : [...prevTag, tag]
+                            <p key={index} className={`${baseStyle} ${activeTags.includes(tag) ? activeStyle : ''}`} onClick={() => setActiveTags(prevTags =>
+                                prevTags.includes(tag)
+                                    ? prevTags.filter(item => item !== tag)
+                                    : [...prevTags, tag]
                             )}>{tag}</p>
                         ))}
                     </div>
@@ -117,10 +115,13 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
                 <div className='flex justify-between items-center text-3 mt-5'>
                     <p className='text-sm'>{journal.trim().length}/2000</p>
 
-                    <button aria-label='save' disabled={loading} className={`btn-primary py-3 px-6 ${journal.trim().length < 1 || loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} `}
-                    ><FontAwesomeIcon icon={faBookmark} />&nbsp;{`${filteredJournalData?.length > 0 ?
-                        (loading ? "Updating..." : "Update Journal") : (loading ? "Saving..." : "Save Journal")
-                        }`}</button>
+                    <button type='submit' aria-label='save' disabled={loading} className={`btn-primary py-3 px-6 ${journal.trim().length < 1 || activeTags.length < 1 || loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} `}
+                    >
+                        <FontAwesomeIcon icon={faBookmark} />&nbsp;
+                        {`${filteredJournalData?.length > 0 ?
+                            (loading ? "Updating..." : "Update Journal") : (loading ? "Saving..." : "Save Journal")
+                            }`}
+                    </button>
                 </div>
             </form>
         </div>
