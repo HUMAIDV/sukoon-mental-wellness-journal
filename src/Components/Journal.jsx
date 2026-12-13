@@ -36,7 +36,7 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
             if (filteredJournalData.length > 0) {
 
                 updatedJournalData = journalData.map(entry => {
-                    if (entry?.date.getTime() === activeDate.getTime()) {
+                    if (new Date(entry?.date).setHours(0,0,0,0) === new Date(activeDate).setHours(0,0,0,0)) {
                         return {
                             ...entry,
                             journal: journal,
@@ -67,6 +67,7 @@ const Journal = ({ activeMood, setActiveMood, journalData, setJournalData, activ
         } catch (error) {
             setLoading(false)
             toast.error('Server Error: ', error);
+            console.log(error)
         }
 
     }

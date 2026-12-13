@@ -9,7 +9,6 @@ const shortDate = new Date(activeDate).toLocaleDateString("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
-console.log("ad",activeDate)
   return (
     <div id='heroContainer' className='flex flex-col gap-3 min-w-100 px-0 py-10'>
         <p className='text-gray-500'>{shortDate}</p>

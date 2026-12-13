@@ -25,8 +25,6 @@ const Dashboard = () => {
     return journalData.filter(entry => new Date(entry?.date).setHours(0,0,0,0) === new Date(activeDate).setHours(0,0,0,0))
   }, [journalData, activeDate])
 
-  console.log("FD",filteredJournalData)
-
   return (
     <div id='dashboardContainer' className='px-5 pb-30 sm:px-10 md:pb-5 md:px-20 lg:px-10 xl:px-25 overflow-x-hidden'>
       <div className='grid grid-cols-1 lg:grid-cols-2 justify-center items-center'>
