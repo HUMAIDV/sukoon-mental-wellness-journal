@@ -40,4 +40,4 @@ const MoodChart = ({ journalData }) => {
     )
 }
 
-export default MoodChart
+export default React.memo(MoodChart)
