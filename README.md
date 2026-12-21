@@ -5,7 +5,7 @@ track their moods, and understand their emotional patterns.
 
 ## 🌐 Live Demo
 
-**Live Website URL:** (https://sukoon-mwj.netlify.app/)
+**Live Website URL:** (https://sukoon-mwj.netlify.app)
 
 ## Features
 
